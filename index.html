@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0910">
+  <meta name="description" content="Анастасия Сим, UX/UI-дизайнер. Интерфейсы, интерактивные сайты, графика и айдентика.">
+  <title>Анастасия Сим — UX/UI-дизайнер</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="portfolio.js"></script>
+  <script defer src="light.js"></script>
+</head>
+<body id="top">
+  <header class="wrap">
+    <nav aria-label="Основное меню">
+      <a href="#projects">Проекты</a>
+      <a href="#about">Обо мне</a>
+      <a href="media/Anastasia-Sim.pdf" target="_blank" rel="noopener">Резюме <i class="arrow"></i></a>
+    </nav>
+    <a class="contact-link" href="#contact">Связаться <i class="arrow"></i></a>
+  </header>
+  <main>
+    <div id="home">
+      <section class="hero" aria-labelledby="name">
+        <canvas aria-hidden="true"></canvas>
+        <div class="wrap heading">
+          <h1 id="name">Анастасия<br>Сим</h1>
+          <div class="role">UX/UI-дизайнер<br><span>Веб-дизайн и айдентика</span></div>
+          <a class="down" href="#projects" aria-label="Перейти к проектам"><i class="arrow"></i></a>
+        </div>
+      </section>
+      <section class="wrap" id="projects" aria-labelledby="chosen">
+        <div class="section-bar">
+          <h2 id="chosen">Избранные проекты<sup>05</sup></h2>
+          <div class="views" role="group" aria-label="Отображение проектов">
+            <button type="button" aria-label="Лента" aria-pressed="true"><span class="grid-icon"></span>Лента</button>
+            <button type="button" aria-label="Список" aria-pressed="false"><span class="list-icon"></span>Список</button>
+          </div>
+        </div>
+        <div class="split">
+          <aside class="guide">
+            <nav class="index" aria-label="Перейти к обложке проекта"></nav>
+          </aside>
+          <div id="gallery"></div>
+        </div>
+      </section>
+      <section class="about wrap" id="about">
+        <div class="portrait"><img loading="lazy" src="media/anastasia.jpg" width="960" height="1280" alt="Анастасия Сим"></div>
+        <div>
+          <h2>Обо мне</h2>
+          <dl>
+            <dt>Образование</dt><dd>Школа дизайна НИУ ВШЭ<br>Дизайн и программирование, 2-й курс</dd>
+            <dt>UX/UI</dt><dd>Прототипирование, адаптивный дизайн, сайты и лендинги</dd>
+            <dt>Графика</dt><dd>Айдентика, плакаты, вёрстка изданий, обработка фото и видео, анимация</dd>
+            <dt>Инструменты</dt><dd>Figma, Photoshop, Illustrator, InDesign, After Effects, Blender (базовый уровень)</dd>
+            <dt>Веб и ИИ</dt><dd>Tilda, VS Code, GitHub, Codex, ChatGPT, Kling AI</dd>
+            <dt>Английский</dt><dd>B2</dd>
+          </dl>
+          <a class="text-link" href="media/Anastasia-Sim.pdf" target="_blank" rel="noopener">Резюме в PDF <i class="arrow"></i></a>
+        </div>
+      </section>
+    </div>
+    <article id="project" class="wrap" hidden></article>
+  </main>
+  <footer id="contact">
+    <div class="wrap">
+      <h2>Контакты</h2>
+      <div class="contacts">
+        <a href="mailto:stynesss0@gmail.com">stynesss0@gmail.com <i class="arrow"></i></a>
+        <a target="_blank" rel="noopener" href="https://t.me/l00100101001010010100">Telegram <i class="arrow"></i></a>
+        <a class="up" href="#top" aria-label="На главную"><i class="arrow"></i></a>
+      </div>
+    </div>
+  </footer>
+  <dialog aria-label="Просмотр изображений">
+    <div class="viewer">
+      <button class="close" aria-label="Закрыть">×</button>
+      <img alt="">
+      <div class="viewer-bar">
+        <button class="prev" aria-label="Назад">←</button>
+        <p aria-live="polite"></p>
+        <button class="next" aria-label="Вперёд">→</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

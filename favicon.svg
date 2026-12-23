@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="lilac" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#ffbcfa"/>
+      <stop offset=".48" stop-color="#b07aff"/>
+      <stop offset="1" stop-color="#7023fa"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#lilac)" d="M32 13C45-11 65 9 51 24C75 30 61 55 44 45C48 70 16 70 20 45C3 55-11 30 13 24C-1 9 19-11 32 13Z"/>
+  <circle cx="32" cy="31" r="8" fill="#130826"/>
+</svg>
