@@ -3,45 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme:light)">
-  <meta name="theme-color" content="#151515" media="(prefers-color-scheme:dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090909">
   <meta name="description" content="Анастасия Сим, UX/UI-дизайнер. Интерактивные сайты, цифровые издания и айдентика. Пять проектов Школы дизайна НИУ ВШЭ.">
   <title>Анастасия Сим — UX/UI-дизайнер</title>
-  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=2">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="portfolio.js?v=2"></script>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=4">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="ribbon.js?v=4"></script>
+  <script defer src="portfolio.js?v=4"></script>
 </head>
 <body id="top">
   <header class="wrap">
-    <a class="mark" href="#top" aria-label="Анастасия Сим, на главную"><img src="favicon.svg?v=2" width="40" height="40" alt=""></a>
+    <h1 class="identity"><a href="#top">
+      <span>Анастасия Сим<small>UX/UI-дизайнер</small></span>
+    </a></h1>
     <nav aria-label="Основное меню">
-      <a href="#projects">Проекты</a>
+      <a href="#projects" class="home-link">Проекты</a>
       <a href="#about">Обо мне</a>
-      <a href="#contact">Контакты</a>
+      <a class="contact-link" href="#contact">Контакты</a>
+      <a class="resume" href="media/Anastasia-Sim.pdf" target="_blank" rel="noopener" aria-label="Открыть резюме в PDF">Резюме <i class="arrow"></i></a>
     </nav>
-    <a class="button resume" href="media/Anastasia-Sim.pdf" target="_blank" rel="noopener" aria-label="Открыть резюме в PDF">Резюме <i class="arrow"></i></a>
   </header>
   <main>
     <div id="home">
-      <section class="hero wrap" aria-labelledby="name">
-        <h1 id="name">Анастасия <span class="stamp"><img src="media/anastasia.jpg" width="960" height="1280" alt=""></span> Сим</h1>
-        <p>UX/UI-дизайнер<br><span>Веб-дизайн и айдентика</span></p>
-      </section>
-      <section class="wrap" id="projects" aria-labelledby="chosen">
-        <div class="section-bar">
-          <h2 id="chosen">Избранные проекты<sup>05</sup></h2>
-          <div class="views" role="group" aria-label="Вид проектов">
-            <button type="button" aria-label="Лента" title="Лента" aria-pressed="true"><span class="grid-icon"></span></button>
-            <button type="button" aria-label="Список" title="Список" aria-pressed="false"><span class="list-icon"></span></button>
+      <section id="projects" aria-label="Избранные проекты" aria-roledescription="Карусель">
+        <div class="showcase">
+          <div class="ribbon">
+            <canvas aria-hidden="true"></canvas>
+            <a class="hit" aria-label="Открыть проект Параллакс" href="#parallax" tabindex="-1" draggable="false"><img src="media/parallax.webp" width="2600" height="1281" alt=""></a>
+          </div>
+          <div class="legend">
+            <a class="active-work" href="#parallax" aria-live="polite" aria-atomic="true">
+              <h2>Параллакс</h2><i class="arrow"></i>
+              <p>Интерактивный сайт</p>
+            </a>
+            <div class="steps">
+              <span class="counter"><span>01</span> / 05</span>
+              <button class="backward" aria-label="Предыдущий проект"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+              <button class="forward" aria-label="Следующий проект"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+            </div>
           </div>
         </div>
-        <div class="split">
-          <aside class="guide">
-            <nav class="index" aria-label="Перейти к обложке проекта"></nav>
-          </aside>
-          <div id="gallery"></div>
+        <div class="deck-bar wrap">
+          <button type="button" class="all" aria-controls="gallery" aria-expanded="false"><span>Все проекты</span></button>
+          <div class="scale" role="group" aria-label="Выбрать проект"></div>
+          <a class="down" href="#about">Обо мне <i class="arrow"></i></a>
         </div>
+        <div id="gallery" class="wrap" hidden></div>
       </section>
       <section class="about wrap split" id="about">
         <div class="profile"><h2>Обо мне</h2><div class="portrait"><img loading="lazy" src="media/anastasia.jpg" width="960" height="1280" alt="Анастасия Сим"></div></div>

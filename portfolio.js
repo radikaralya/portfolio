@@ -171,7 +171,6 @@ const projects = [
 const home = document.querySelector('#home')
 const gallery = document.querySelector('#gallery')
 const article = document.querySelector('#project')
-const controls = document.querySelectorAll('.views button')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const arrow = '<i class="arrow" aria-hidden="true"></i>'
 const dialog = document.querySelector('dialog')
@@ -179,59 +178,13 @@ const image = dialog.querySelector('img')
 let slides = []
 let current = 0
 
-gallery.innerHTML = projects.map((work, index) => `
-  <a class="card ${work.id}" href="#${work.id}">
-    <div class="art"><img src="media/${work.cover}.webp" width="${work.size[0]}" height="${work.size[1]}" alt="" ${index>1 ? 'loading="lazy"' : 'fetchpriority="high"'}></div>
-    <div class="caption"><div><h3>${work.title}</h3><span>${work.summary}</span></div><div class="caption-end"><span>${work.type}</span>${arrow}</div></div>
-  </a>`).join('')
-
-// Знаки для указателя проектов. Линза, гексаграмма, камера, друзья и кольцо.
-const signs = {
-  parallax: '<path d="M2 16Q16-2 30 16Q16 34 2 16Z"/><circle cx="16" cy="16" r="6.3"/><circle cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/>',
-  unveil: '<path d="M16 2 28 23H4ZM16 30 4 9H28Z"/>',
-  lucid: '<path d="m3 13 5-10 21 9-5 10zM6 15l-1 5 5 2 2-4m6 2v3c0 3 2 4 4 4h6m0-4v7"/><path d="m4 10 21 9"/>',
-  vlipli: '<circle cx="11" cy="17" r="9.3"/><circle cx="21" cy="15" r="9.3"/><path d="M6 15v1m3-2v1m-2 5q2 2 4 0M23 12v1m3 0v1m-4 3q1 2 3 1"/>',
-  morphe: '<ellipse cx="16" cy="18" rx="8" ry="12" transform="rotate(42 16 18)"/><ellipse cx="16" cy="18" rx="5" ry="9" transform="rotate(42 16 18)"/><path d="m8 2 1.5 4L14 7.5 9.5 9 8 13 6.5 9 2 7.5 6.5 6Z" fill="currentColor"/>'
-}
-const guide = document.querySelector('.index')
-const cards = [...gallery.querySelectorAll('.card')]
-const positions = projects.map((work,index) => {
-  const button = document.createElement('button')
-  button.innerHTML = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">${signs[work.id]}</svg>${work.title}<i class="arrow"></i>`
-  button.addEventListener('click', () => {
-    cards[index].focus({preventScroll:true})
-    cards[index].scrollIntoView({block:'center',behavior:motion.matches ? 'auto' : 'smooth'})
-  })
-  guide.append(button)
-  return button
-})
-
-let activeIndex = -1
-function highlight() {
-  if (home.hidden || gallery.classList.contains('list')) return
-  const next = cards.findIndex(card => card.getBoundingClientRect().bottom >= innerHeight * .42)
-  const index = next === -1 ? cards.length-1 : next
-  if (index === activeIndex) return
-  activeIndex = index
-  positions.forEach((button,i) => button.setAttribute('aria-current', i === index))
-}
-window.addEventListener('scroll',highlight,{passive:true})
-window.addEventListener('resize',highlight)
-
-controls.forEach((button, index) => {
-  button.addEventListener('click', () => {
-    gallery.classList.toggle('list', index === 1)
-    controls.forEach(item => item.setAttribute('aria-pressed', item === button))
-    highlight()
-  })
-})
-
+const ribbon=createRibbon(document.getElementById('projects'),projects,motion)
 const observer = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
     if (isIntersecting) target.classList.add('visible')
   }
 }, {rootMargin:'0px 0px 30px 0px'})
-document.querySelectorAll('.card, .about').forEach(item => observer.observe(item))
+document.querySelectorAll('.about').forEach(item => observer.observe(item))
 
 function external(label, url, style = '') {
   return `<a class="${style}" href="${url}" rel="noopener" target="_blank">${label} ${arrow}</a>`
@@ -365,27 +318,24 @@ function route() {
   article.querySelectorAll('video').forEach(v=>v.pause())
   article.replaceChildren()
   article.hidden = !work
+  if(work)ribbon.leave()
   home.hidden = !!work
   document.title = work ? work.title + ' — Анастасия Сим' : title
   if (work) {
     showCase(work)
     window.scrollTo(0,0)
   } else {
-    const target = document.getElementById(id) || document.body
-    if (previousCase && (id === 'projects' || !id)) {
-      const card = gallery.querySelector('.'+ previousCase)
-      card.focus({preventScroll:true})
-      card.scrollIntoView({block:'center'})
-    } else {
-      target.scrollIntoView({behavior:wasHome && !motion.matches ? 'smooth' : 'auto'})
-    }
+    const returning=previousCase && (id==='projects'|| !id)
+    ribbon.show(returning ? previousCase : null)
+    if(returning && !gallery.hidden) gallery.querySelector('.'+previousCase)?.scrollIntoView({block:'nearest'})
+    else if(id==='projects'|| !id || id==='top')window.scrollTo(0,0)
+    else document.getElementById(id)?.scrollIntoView({behavior:wasHome && !motion.matches?'smooth':'auto'})
   }
-  highlight()
   previousCase = work?.id
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]')
-  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if (event.defaultPrevented || !link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   if (link.closest('header') || link.hash==='#top') previousCase = null
   if (location.hash !== link.hash) history.pushState(null,'',link.hash)
