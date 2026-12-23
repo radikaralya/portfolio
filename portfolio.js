@@ -9,7 +9,10 @@ const projects = [
       ['px-lens.mp4','У стен есть глаза. Линза для обмена зрением со стеной',1152,720],
       ['px-exchange.mp4','На минуту стена видит мир вашими глазами. А вы видите, как сжимается бетон.',1600,486]
     ],
-    intro:'Интерактивный сайт о вымышленной линзе для обмена зрением со стеной. Прежде чем выбрать комплект, посетитель может испытать линзу и получить отчёт о нагрузке на бетон.',
+    summary:'Линза для обмена зрением со стеной',
+    task:'Покупателю трудно представить, как работает вымышленная линза для обмена зрением со стеной. Как дать ему испытать её до покупки?',
+    solution:'Превратила знакомство с линзой в пробный сеанс. Сначала посетитель учится читать линии нагрузки, затем проходит внутрь стены и выбирает, где измерить сжатие.',
+    result:'В конце сеанса сайт сравнивает замеры у основания, под опорой и на стыке плит. Из отчёта можно перейти к выбору комплекта.',
     blocks:[
       {title:'Отклик стены',text:'Если провести линзой по стене, внутри неё проступят линии нагрузки. Там, где бетон сжат сильнее, линии сближаются.',
        frames:[
@@ -42,10 +45,14 @@ const projects = [
     type:'Интерактивный лонгрид',
     cover:'unveil', size:[2600, 1842],
     link:'https://kinescope.io/uiFWwXhfvKfBgB6K1gi5D2',
-    action:'Скринкаст сайта',
+    action:'Смотреть скринкаст',
     extra:['Макет в Figma','https://www.figma.com/design/LPoHuKSfmfkW7X5MhaYvuq/2-%D0%BA%D1%83%D1%80%D1%81?node-id=0-1'],
-    intro:'У одного знака может быть несколько значений. Лонгрид на Tilda прослеживает, как символы эзотерических традиций меняют смысл в современной культуре.',
+    summary:'Как меняется смысл знакомых знаков',
+    task:'Почему один человек видит в шестиконечной звезде украшение, а другой — оберег? Задача лонгрида — показать, как меняется смысл знакомого знака.',
+    solution:'Взяла один знак, гексаграмму, и сопоставила её трактовки в разных традициях. При прокрутке знак поворачивается, а его контуры повторяются в буквах и иллюстрациях.',
+    result:'Собрала на Tilda лонгрид из шести глав. От первого впечатления читатель переходит к архиву семи символов и примерам из кино, музыки и моды.',
     blocks:[
+      {title:'Маршрут читателя',text:'В первой главе читатель задаётся вопросом, что он видит в символе. После знакомства с историей знаков можно пройти тест «Найди свой знак».',frames:[['unveil-route','Шесть глав UNVEIL, от первого взгляда до личного выбора',2400,1700]]},
       {title:'Визуальный язык',layout:'pairs',frames:[['signs','Одна форма, разные смыслы', 2600, 1842],['research','Визуальное исследование', 2600, 1842],['trace','Символ как след', 2600, 1842],['unveil-type','Типографика, палитра и графика', 2600, 1842]]},
       {title:'Движение знака',text:'При прокрутке символы поворачиваются. Их контуры повторяются в буквах и тонких линиях иллюстраций.',
        frames:[['symbol.mp4','Объёмный знак'],['meanings','Магия, защита, страх, вера', 1440, 606]]},
@@ -62,7 +69,10 @@ const projects = [
     link:'https://radikaralya.github.io/module3_kod/',
     action:'Открыть веб-плакат',
     extra:['Книга и 3D на HSE Design','https://hsedesign.ru/project/lucid-nocturne-anomalnoe-prostranstvo-482b2c59c0334cb38176599d05ad31a2'],
-    intro:'Интерактивный хоррор-плакат, книга и 3D-модель исследовательской станции. В плакате зритель занимает место оператора за пультом наблюдения.',
+    summary:'Ночная смена на исследовательской станции',
+    task:'Как передать тревогу оператора, который постепенно перестаёт доверять изображению на мониторе?',
+    solution:'Дала зрителю пульт с четырьмя камерами. Сначала он ищет аномалии в комнатах, затем сравнивает искажённые лица и собирает фоторобот. Даже верная комбинация приводит к сбою.',
+    result:'Получилась история в трёх форматах. Веб-плакат даёт пройти ночную смену, 3D-модель показывает станцию целиком, а книга связывает планы этажей с записями оператора.',
     blocks:[
       {title:'Начать наблюдение',text:'За красной кнопкой открывается инструкция. В распоряжении оператора четыре камеры и план здания. Задача — заметить в кадре то, чего там быть не должно.',
        frames:[
@@ -100,7 +110,12 @@ const projects = [
     ],
     link:'https://hseadc.github.io/vlipli/',
     extra:['Проект на HSE Design','https://hsedesign.ru/project/vlipli-media-o-druzhbe-2bcdafb562914a898314b0b45c309891'],
-    intro:'Медиа о дружбе<br><br>Командный проект<br>Анастасия Сим, Лёша Гудков и Ксения Москаленко',
+    summary:'Как написать другу после долгого молчания',
+    task:'Совет «просто напиши» мало помогает, если непонятно, с чего начать разговор. Как помочь читателю подобрать первые слова?',
+    solution:'Построили навигацию вокруг знакомых ситуаций. Например, к вопросу «Давно не писали друг другу?» подобрали истории, варианты сообщений и идеи для встречи.',
+    result:'В медиа можно найти подсказку по ситуации, ключевому слову или через историю пластилинового героя. Статьи и карточки адаптированы для телефона.',
+    role:'Редактировала исследование, подготовила презентацию и вместе с командой разрабатывала дизайн сайта и фирменный стиль медиа.',
+    team:'Анастасия Сим, Лёша Гудков и Ксения Москаленко',
     blocks:[
       {title:'С чего начать?',text:'На главной можно выбрать, чего сейчас хочется. Например, найти повод поговорить или придумать, чем заняться вместе. А если запомнился только камень, его можно найти по одному слову.',
        frames:[
@@ -128,7 +143,7 @@ const projects = [
          ['friends-15.mp4','Карусель историй на главной странице',1440,792],
          ['friends-16.mp4','Пластилиновые фигурки меняют форму при наведении',1440,564]
        ]},
-      {title:'Сайт в движении',text:'За 26 секунд от каталога друзей до статей и мобильной версии сайта.',
+      {title:'Сайт в движении',text:'В скринкасте видно, как открыть карточку друга, перейти к статьям и посмотреть те же страницы на телефоне.',
        frames:[
          ['vl-site.mp4','Скринкаст сайта «Влипли» с выбором персонажа, статьями и мобильной версией'],
          ['friends-17','Финальный слайд с книгой и лягушкой на экранах телефонов',1920,1042]
@@ -141,9 +156,13 @@ const projects = [
     type:'Интернет-магазин',
     cover:'morphe', size:[1800, 1275],
     link:'https://radikaralya.github.io/kod4module/',
-    intro:'Многостраничный магазин коллекционных слаймов и украшений. Кольцо повторяет застывшую форму слайма. Вместе они составляют набор MORPH.',
+    summary:'Магазин с конструктором коллекционных наборов',
+    task:'Как показать, что слайм, кольцо и брелок — части одной коллекции, и при этом дать покупателю собрать собственный набор?',
+    solution:'Дала предметам каждой серии общее имя и цвет. В разделе «Свой MORPH» поставила три карточки рядом, чтобы любой предмет можно было заменить по отдельности.',
+    result:'В магазине шесть коллекций. Покупатель может собрать комплект одной серии или сочетать предметы из разных серий, не возвращаясь в каталог.',
     blocks:[
-      {title:'Собрать набор',text:'В каталоге можно сравнить текстуры слаймов и подобрать к ним украшения.',frames:[['shop.mp4','Просмотр товаров MORPHE'],['morphe-shop','Страницы каталога украшений', 1800, 1275]]},
+      {title:'Собрать набор',text:'Слайм и брелок из зелёной серии UFO, кольцо из коллекции BLOOD. При замене брелока остальные предметы остаются на экране, чтобы сразу оценить сочетание.',frames:[['morph-builder','Собранный набор и выбор брелока из шести коллекций',1680,1355]]},
+      {title:'Каталог',frames:[['shop.mp4','Просмотр товаров MORPHE'],['morphe-shop','Страницы каталога украшений', 1800, 1275]]},
       {title:'Мобильная версия',frames:[['morphe-mobile','Мобильные экраны магазина', 1800, 1276]]}
     ]
   }
@@ -162,15 +181,23 @@ let current = 0
 
 gallery.innerHTML = projects.map((work, index) => `
   <a class="card ${work.id}" href="#${work.id}">
-    <div class="art"><img src="media/${work.cover}.webp" alt="" ${index>1 ? 'loading="lazy"' : 'fetchpriority="high"'}></div>
-    <div class="caption"><div><h3>${work.title}</h3><span>${work.type}</span></div>${arrow}</div>
+    <div class="art"><img src="media/${work.cover}.webp" width="${work.size[0]}" height="${work.size[1]}" alt="" ${index>1 ? 'loading="lazy"' : 'fetchpriority="high"'}></div>
+    <div class="caption"><div><h3>${work.title}</h3><span>${work.summary}</span></div><div class="caption-end"><span>${work.type}</span>${arrow}</div></div>
   </a>`).join('')
 
+// Знаки для указателя проектов. Линза, гексаграмма, камера, друзья и кольцо.
+const signs = {
+  parallax: '<path d="M2 16Q16-2 30 16Q16 34 2 16Z"/><circle cx="16" cy="16" r="6.3"/><circle cx="16" cy="16" r="2.6" fill="currentColor" stroke="none"/>',
+  unveil: '<path d="M16 2 28 23H4ZM16 30 4 9H28Z"/>',
+  lucid: '<path d="m3 13 5-10 21 9-5 10zM6 15l-1 5 5 2 2-4m6 2v3c0 3 2 4 4 4h6m0-4v7"/><path d="m4 10 21 9"/>',
+  vlipli: '<circle cx="11" cy="17" r="9.3"/><circle cx="21" cy="15" r="9.3"/><path d="M6 15v1m3-2v1m-2 5q2 2 4 0M23 12v1m3 0v1m-4 3q1 2 3 1"/>',
+  morphe: '<ellipse cx="16" cy="18" rx="8" ry="12" transform="rotate(42 16 18)"/><ellipse cx="16" cy="18" rx="5" ry="9" transform="rotate(42 16 18)"/><path d="m8 2 1.5 4L14 7.5 9.5 9 8 13 6.5 9 2 7.5 6.5 6Z" fill="currentColor"/>'
+}
 const guide = document.querySelector('.index')
 const cards = [...gallery.querySelectorAll('.card')]
 const positions = projects.map((work,index) => {
   const button = document.createElement('button')
-  button.innerHTML = `<span>0${index+1}</span>${work.title}<i class="arrow"></i>`
+  button.innerHTML = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">${signs[work.id]}</svg>${work.title}<i class="arrow"></i>`
   button.addEventListener('click', () => {
     cards[index].focus({preventScroll:true})
     cards[index].scrollIntoView({block:'center',behavior:motion.matches ? 'auto' : 'smooth'})
@@ -262,12 +289,12 @@ let startX
 dialog.addEventListener('touchstart',event => {startX=event.touches[0].clientX})
 dialog.addEventListener('touchend',event => {
   const delta = event.changedTouches[0].clientX-startX
-  if (Math.abs(delta)>65 && window.visualViewport.scale===1) view(current-Math.sign(delta))
+  if (Math.abs(delta)>65 && (window.visualViewport?.scale ?? 1)===1) view(current-Math.sign(delta))
 })
 
 const playback = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting) target.pause()
+    if (!isIntersecting || document.hidden) target.pause()
     else if (!motion.matches && !target.dataset.stopped) target.play().catch(() => {})
   }
 }, {threshold:0.35})
@@ -279,13 +306,20 @@ function showCase(work) {
     <a class="back" href="#projects">← Все проекты</a>
     <div class="opening split">
     <div class="summary">
+      <div class="case-type">${work.type}</div>
       <h1 tabindex="-1">${work.title}</h1>
-      <p>${work.intro}</p>
       <div class="links">
         ${external(work.action || 'Открыть сайт', work.link, 'button')}
         ${work.extra ? external(...work.extra) : ''}
       </div>
     </div>
+    <dl class="story">
+      ${work.role ? '<div><dt>Мой вклад</dt><dd>'+work.role+'</dd></div>' : ''}
+      <div><dt>Задача</dt><dd>${work.task}</dd></div>
+      <div><dt>Решение</dt><dd>${work.solution}</dd></div>
+      <div><dt>Результат</dt><dd>${work.result}</dd></div>
+      ${work.team ? '<div><dt>Команда</dt><dd>'+work.team+'</dd></div>' : ''}
+    </dl>
     <div class="cover">${(work.opening || [[work.cover,work.title,...work.size]]).map(frame).join('')}</div>
     </div>
     ${chapters(work.blocks)}
@@ -297,7 +331,7 @@ function showCase(work) {
     const button = item.querySelector('.toggle')
     const sync = () => {
       button.setAttribute('aria-pressed', String(!video.paused))
-      button.setAttribute('aria-label', video.paused ? 'Запустить анимацию' : 'Остановить анимацию')
+      button.setAttribute('aria-label', video.paused ? 'Запустить анимацию' : 'Пауза')
     }
     video.addEventListener('play',sync)
     video.addEventListener('pause',sync)
@@ -316,6 +350,9 @@ function showCase(work) {
   article.querySelector('h1').focus({preventScroll:true})
 }
 
+motion.addEventListener('change', () => {
+  if (motion.matches) article.querySelectorAll('video').forEach(video=>video.pause())
+})
 const title = document.title
 let previousCase
 function route() {
@@ -325,6 +362,7 @@ function route() {
   dialog.close()
   playback.disconnect()
   article.querySelectorAll('figure').forEach(item => observer.unobserve(item))
+  article.querySelectorAll('video').forEach(v=>v.pause())
   article.replaceChildren()
   article.hidden = !work
   home.hidden = !!work
@@ -349,7 +387,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]')
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
-  if (link.closest('header')) previousCase = null
+  if (link.closest('header') || link.hash==='#top') previousCase = null
   if (location.hash !== link.hash) history.pushState(null,'',link.hash)
   route()
 })
