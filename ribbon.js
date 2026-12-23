@@ -20,18 +20,42 @@ function createRibbon(root, works, motion) {
   const pad = i=>String(i+1).padStart(2,'0')
   let width=0, height=0, pitch=0, dpi=1
   let position=0, target=0, active=0, speed=0, raf=0, last=0
-  let drag=null, wake=0, pending=0, preview=null, previewMix=0, hover=false
-  const movies = ['px-nerve','symbol','ln-camera','friends-03','shop']
-  const images = works.map((work,i)=>{
-    const pic = new Image()
-    pic.decoding = 'async'
-    pic.fetchPriority = i===0 ? 'high' : 'auto'
-    pic.onload = schedule
-    pic.src = 'media/'+work.cover+'.webp'
-    return pic
-  })
-  list.innerHTML=works.map((work,i)=>
-    `<a class="card ${work.id}" href="#${work.id}"><span>${pad(i)}</span><img src="media/${work.cover}.webp" alt=""><h3>${work.title}</h3><span>${work.type}</span><i class="arrow"></i></a>`).join('')
+  let drag=null, pending=0, visible=false
+  const aspects=works.map(({size:[w,h]})=>w/h)
+  const images=works.map(()=>({width:0,picture:null}))
+  const thumbnail=(work,w)=>'media/cover-'+work.cover+'-'+w+'.webp'
+
+  // Keep the smaller copy visible while a sharper centre image is decoding.
+  function loadCover(i,main=false){
+    const slot=images[i], work=works[i]
+    const pixels=main ? Math.min(height*.94*aspects[i],pitch*.964)*dpi : 0
+    const w=pixels<=540 ? 540 : pixels<=1120 ? 1120 : (work.size[0]>2000 ? 1800 : work.size[0])
+    if(slot.width>=w)return
+    slot.width=w
+    const pic=new Image()
+    const original='media/'+work.cover+'.webp'
+    pic.decoding='async'
+    pic.fetchPriority=main?'high':'low'
+    pic.onload=()=>{
+      if(slot.picture && slot.picture.naturalWidth>=pic.naturalWidth)return
+      slot.picture=pic
+      if(visible && list.hidden)schedule()
+    }
+    pic.onerror=()=>{pic.onerror=null;pic.src=original}
+    pic.src=w===work.size[0] ? original : thumbnail(work,w)
+    if(main && !stage.classList.contains('painted'))hit.firstElementChild.src=pic.src
+  }
+  function prepare(){
+    if(!visible || !list.hidden || !width || !height)return
+    loadCover(active,true)
+    loadCover(wrap(active-1))
+    loadCover(wrap(active+1))
+  }
+  function populateList(){
+    if(list.childElementCount)return
+    list.innerHTML=works.map((work,i)=>
+      `<a class="card ${work.id}" href="#${work.id}"><span>${pad(i)}</span><img decoding="async" src="${images[i].picture?.src || thumbnail(work,540)}" alt=""><h3>${work.title}</h3><span>${work.type}</span><i class="arrow"></i></a>`).join('')
+  }
   const keys = works.map((work,i)=>{
     const key=document.createElement('button')
     key.type='button'
@@ -59,10 +83,10 @@ function createRibbon(root, works, motion) {
   }
 
   function go(to,instant=false) {
-    stopPreview()
     target=Math.round(to)
     if(instant || motion.matches){position=target;speed=0}
     if(wrap(target)!==active) label(wrap(target))
+    prepare()
     schedule()
   }
   root.querySelector('.backward').onclick=()=>go(target-1)
@@ -77,10 +101,10 @@ function createRibbon(root, works, motion) {
   function setList(open) {
     all.setAttribute('aria-expanded',String(open))
     all.querySelector('span').textContent=open?'Карусель':'Все проекты'
+    if(open)populateList()
     list.hidden=!open
     root.querySelector('.showcase').hidden=open
     root.classList.toggle('catalogue',open)
-    stopPreview()
     if(!open) resize()
     window.scrollTo(0,0)
   }
@@ -99,18 +123,19 @@ function createRibbon(root, works, motion) {
   }
 
   // Draw only the visible span of the artwork. Integer destination columns
-  // prevent fine cracks on high-DPI screens, including local file previews.
-  function paint(source,offset,half,baseH,alpha=1) {
-    const sw=source.naturalWidth||source.width, sh=source.naturalHeight||source.height
-    if(!sw || !sh || !alpha) return
+  // prevent fine cracks on high-DPI screens, including local files.
+  function paint(source,offset,half,baseH) {
+    const sw=source.naturalWidth, sh=source.naturalHeight
+    if(!sw || !sh) return
     const left=offset-half, right=offset+half
-    if(project(left).x>width || project(right).x<0) return
-    const samples=Math.ceil(pitch*dpi*half*2/(Math.abs(speed)>.05||drag ? 3 : 1.5))
+    const moving=Math.abs(speed)>.025 || drag
+    const samples=Math.ceil(pitch*dpi*half*2/(moving ? 4.5*dpi : 1.5))
+    const segments=moving ? 32 : 72
     const path=new Path2D()
     const shade=ctx.createLinearGradient(0,0,width,0)
     const points=[]
-    for(let i=0;i<=72;i++){
-      const t=left+i/72*(right-left)
+    for(let i=0;i<=segments;i++){
+      const t=left+i/segments*(right-left)
       const p=project(t)
       const top=p.y-p.zoom*baseH*.5
       if(i===0)path.moveTo(p.x,top)
@@ -122,7 +147,6 @@ function createRibbon(root, works, motion) {
     path.closePath()
     ctx.save()
     ctx.clip(path)
-    ctx.globalAlpha=alpha
     let x0=Math.floor(project(left).x*dpi)
     let u0=0
     // The undistorted centre can be drawn in one pass, keeping type sharp.
@@ -142,24 +166,11 @@ function createRibbon(root, works, motion) {
       u0=u1
     }
     ctx.fillStyle=shade
-    ctx.fillRect(0,0,width,height)
+    ctx.fillRect(project(left).x,0,project(right).x-project(left).x,height)
     ctx.strokeStyle='rgba(240,240,240,.23)'
     ctx.lineWidth=1.5
     ctx.stroke(path)
     ctx.restore()
-  }
-
-  const reel=document.createElement('canvas')
-  const film=reel.getContext('2d')
-  const aspects=works.map(({size:[w,h]})=>w/h)
-  function movieFrame(w,h) {
-    if(reel.width!==w || reel.height!==h){reel.width=w;reel.height=h}
-    const scale=Math.min(w/preview.videoWidth,h/preview.videoHeight)
-    const vw=preview.videoWidth*scale, vh=preview.videoHeight*scale
-    film.fillStyle='#090909'
-    film.fillRect(0,0,w,h)
-    film.drawImage(preview,(w-vw)/2,(h-vh)/2,vw,vh)
-    return reel
   }
 
   function render(){
@@ -174,32 +185,33 @@ function createRibbon(root, works, motion) {
     let offset=-fraction*spacing(left)-spacing(left-1)-spacing(left-2)
     for(let j=left-2;j<=left+3;j++){
       const k=wrap(j)
-      const image=images[k]
       const radius=half(j)
-      if(image.naturalWidth){
-        if(j!==target || previewMix<1)paint(image,offset,radius,baseH)
-        if(j===target && preview?.readyState>=2 && previewMix){
-          const h=Math.min(preview.videoHeight,Math.round(baseH*dpi))
-          paint(movieFrame(Math.round(h*aspects[k]),h),offset,radius,baseH,previewMix)
-        }
+      if(project(offset+radius).x>=0 && project(offset-radius).x<=width){
+        const image=images[k].picture
+        if(image)paint(image,offset,radius,baseH)
+        else loadCover(k)
       }
       offset+=spacing(j)
     }
-    if(images[wrap(Math.round(position))].naturalWidth)stage.classList.add('painted')
+    if(images[wrap(Math.round(position))].picture)stage.classList.add('painted')
     hit.style.width=2*(project(half(target)).x-width/2)+'px'
     hit.style.height=baseH+'px'
+    const cursor=wrapFloat(position)
     ticks.forEach((tick,k)=>{
-      const d=Math.abs((k-5)/11-wrapFloat(position))
+      const d=Math.abs((k-5)/11-cursor)
       const weight=Math.exp(-(Math.min(d,n-d)**2)/.075)
-      tick.style.height=(6+(k%11===5?8:0)+19*weight)+'px'
-      tick.style.opacity=.43+.57*weight
+      const strength=Math.round(weight*100)/100
+      if(tick.strength===strength)return
+      tick.strength=strength
+      tick.style.transform='scaleY('+((6+(k%11===5?8:0)+19*strength)/32)+')'
+      tick.style.opacity=.43+.57*strength
     })
   }
   function wrapFloat(v){return ((v+.5)%n+n)%n-.5}
   function schedule(){if(!raf)raf=requestAnimationFrame(frame)}
   function frame(now){
     raf=0
-    if(!stage.clientWidth || document.hidden)return
+    if(!visible || !list.hidden || document.hidden)return
     const dt=Math.max(.001,Math.min(.035,(now-last)/1000))
     last=now
     if(!drag) {
@@ -210,67 +222,37 @@ function createRibbon(root, works, motion) {
       speed=(speed-10*v*dt)*decay
       if(Math.abs(position-target)<.0008 && Math.abs(speed)<.016){position=target;speed=0}
     }
-    if(preview?.readyState>=2)previewMix=Math.min(1,previewMix+dt*4)
     render()
     if(!drag && position!==target)schedule()
-    else if(preview && !preview.paused && (previewMix<1 || !preview.requestVideoFrameCallback))schedule()
   }
 
   function resize(){
-    width=stage.clientWidth
-    height=stage.clientHeight
-    if(!width || !height || !ctx)return
-    dpi=Math.min(devicePixelRatio||1,2,3200/width)
+    if(!visible || !list.hidden)return
+    const w=stage.clientWidth,h=stage.clientHeight
+    if(!w || !h)return
+    const density=Math.min(devicePixelRatio||1,2,3200/w)
+    if(w===width && h===height && density===dpi){prepare();schedule();return}
+    width=w
+    height=h
+    dpi=density
+    pitch=Math.min(width*(width<680 ? .91 : width<920 ? .79 : .648),height*1.98)
+    prepare()
+    if(!ctx)return
     canvas.width=Math.round(width*dpi)
     canvas.height=Math.round(height*dpi)
     ctx.setTransform(dpi,0,0,dpi,0,0)
     ctx.imageSmoothingQuality='medium'
-    pitch=Math.min(width*(width<680 ? .91 : width<920 ? .79 : .648),height*1.98)
     root.style.setProperty('--span',2*(project(.482).x-width/2)+'px')
     schedule()
   }
   new ResizeObserver(resize).observe(stage)
-  function stopPreview(){
-    clearTimeout(wake)
-    hover=false
-    if(preview){
-      preview.pause()
-      preview.removeAttribute('src')
-      preview.load()
-      preview=null
-      previewMix=0
-      schedule()
-    }
-  }
-  function startPreview(){
-    if(motion.matches || !hover || drag || position!==target || preview || navigator.connection?.saveData)return
-    const movie=document.createElement('video')
-    preview=movie
-    movie.muted=true
-    movie.loop=true
-    movie.playsInline=true
-    movie.src='media/'+movies[active]+'.mp4'
-    // Once the fade completes, repaint only when a new video frame is available.
-    function onVideoFrame(){
-      if(preview!==movie)return
-      schedule()
-      movie.requestVideoFrameCallback(onVideoFrame)
-    }
-    movie.requestVideoFrameCallback?.(onVideoFrame)
-    movie.play().then(schedule).catch(()=>{if(preview===movie)stopPreview()})
-  }
-  hit.addEventListener('pointermove',e=>{
-    if(e.pointerType!=='mouse'||hover||drag||position!==target)return
-    hover=true
-    wake=setTimeout(startPreview,520)
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && visible && list.hidden)schedule()
   })
-  hit.addEventListener('pointerleave',stopPreview)
-  document.addEventListener('visibilitychange',()=>document.hidden?stopPreview():schedule())
   motion.addEventListener('change',()=>go(target,true))
 
   stage.addEventListener('pointerdown',e=>{
     if(e.button!==0 || !e.isPrimary || drag)return
-    stopPreview()
     speed=0
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:position,pitch,time:e.timeStamp,moved:false}
     stage.setPointerCapture(e.pointerId)
@@ -325,10 +307,10 @@ function createRibbon(root, works, motion) {
     }
   },{passive:false})
   label(0)
-  resize()
   return {
-    leave(){stopPreview()},
+    leave(){visible=false;cancelAnimationFrame(raf);raf=0},
     show(id){
+      visible=true
       if(id)go(works.findIndex(p=>p.id===id),true)
       resize()
       if(id)(list.hidden?name:list.querySelector('.'+id)).focus({preventScroll:true})

@@ -73,7 +73,7 @@ body:has(#home:not([hidden])) .home-link {display:none}
 .all {justify-self:start}
 .scale {justify-content:center}
 .scale button {width:clamp(48px,5.4vw,100px);height:48px;justify-content:space-around;position:relative;color:#c4c4c4}
-.scale i {height:7px;width:1.5px;background:currentColor;display:block;border-radius:2px;pointer-events:none}
+.scale i {height:32px;transform:scaleY(.22);width:1.5px;background:currentColor;display:block;border-radius:2px;pointer-events:none}
 .scale button[aria-pressed=true] {color:var(--accent)}
 #projects.catalogue {justify-content:flex-start}
 .catalogue .deck-bar {padding:2rem 0}

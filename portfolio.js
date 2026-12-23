@@ -194,15 +194,15 @@ function frame([name, alt, width, height]) {
   if (name.endsWith('.mp4')) {
     if (width && height) {
       return `<figure class="animation" style="aspect-ratio:${width}/${height}">
-        <video width="${width}" height="${height}" muted loop playsinline preload="none" poster="media/${name.replace('.mp4','-poster.jpg')}" aria-label="${alt}" src="media/${name}"></video>
+        <video width="${width}" height="${height}" muted loop playsinline preload="none" data-poster="media/${name.replace('.mp4','-poster.jpg')}" aria-label="${alt}" src="media/${name}"></video>
         <button type="button" class="toggle" aria-label="Запустить анимацию" aria-pressed="false"></button>
       </figure>`
     }
-    return `<figure><video controls muted loop playsinline preload="none" poster="media/${name.replace('.mp4','-poster.jpg')}" aria-label="${alt}" src="media/${name}"></video></figure>`
+    return `<figure><video controls muted loop playsinline preload="none" data-poster="media/${name.replace('.mp4','-poster.jpg')}" aria-label="${alt}" src="media/${name}"></video></figure>`
   }
   const index = slides.push({src:'media/'+name+'.webp',alt}) - 1
   return `<figure><button data-slide="${index}" aria-label="Увеличить — ${alt}">
-    <img width="${width}" height="${height}" loading="lazy" src="${slides[index].src}" alt="${alt}"></button></figure>`
+    <img width="${width}" height="${height}" loading="lazy" decoding="async" src="${slides[index].src}" alt="${alt}"></button></figure>`
 }
 
 function chapters(blocks) {
@@ -230,6 +230,7 @@ article.addEventListener('click',event => {
   if (!button) return
   view(Number(button.dataset.slide))
   dialog.showModal()
+  syncPlayback()
 })
 dialog.querySelector('.close').onclick = () => dialog.close()
 dialog.querySelector('.prev').onclick = () => view(current-1)
@@ -245,12 +246,33 @@ dialog.addEventListener('touchend',event => {
   if (Math.abs(delta)>65 && (window.visualViewport?.scale ?? 1)===1) view(current-Math.sign(delta))
 })
 
-const playback = new IntersectionObserver(entries => {
+// Reserve each video's layout immediately. Only fetch stills near the viewport.
+const posters = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting || document.hidden) target.pause()
-    else if (!motion.matches && !target.dataset.stopped) target.play().catch(() => {})
+    if (!isIntersecting || !target.isConnected) continue
+    target.poster=target.dataset.poster
+    posters.unobserve(target)
   }
-}, {threshold:0.35})
+}, {rootMargin:'480px 0px'})
+
+const inView=new Set()
+function syncVideo(video) {
+  if (document.hidden || dialog.open || !inView.has(video)) video.pause()
+  else if (!motion.matches && !navigator.connection?.saveData && !video.dataset.stopped) {
+    video.play().catch(()=>{})
+  }
+}
+function syncPlayback(){inView.forEach(syncVideo)}
+const playback = new IntersectionObserver(entries => {
+  for (const {target, intersectionRatio} of entries) {
+    if (!target.isConnected) continue
+    if (intersectionRatio>=.35) inView.add(target)
+    else inView.delete(target)
+    syncVideo(target)
+  }
+}, {threshold:.35})
+document.addEventListener('visibilitychange',syncPlayback)
+dialog.addEventListener('close',syncPlayback)
 
 function showCase(work) {
   const next = projects[(projects.indexOf(work)+1) % projects.length]
@@ -298,13 +320,17 @@ function showCase(work) {
       }
     }
   })
-  article.querySelectorAll('video').forEach(video => playback.observe(video))
+  article.querySelectorAll('video').forEach(video => {
+    posters.observe(video)
+    playback.observe(video)
+  })
   article.querySelectorAll('figure').forEach(item => observer.observe(item))
   article.querySelector('h1').focus({preventScroll:true})
 }
 
 motion.addEventListener('change', () => {
   if (motion.matches) article.querySelectorAll('video').forEach(video=>video.pause())
+  else syncPlayback()
 })
 const title = document.title
 let previousCase
@@ -313,9 +339,15 @@ function route() {
   const work = projects.find(p => p.id === id)
   const wasHome = !home.hidden
   dialog.close()
+  posters.disconnect()
   playback.disconnect()
+  inView.clear()
   article.querySelectorAll('figure').forEach(item => observer.unobserve(item))
-  article.querySelectorAll('video').forEach(v=>v.pause())
+  article.querySelectorAll('video').forEach(v=>{
+    v.pause()
+    v.removeAttribute('src')
+    v.load()
+  })
   article.replaceChildren()
   article.hidden = !work
   if(work)ribbon.leave()
